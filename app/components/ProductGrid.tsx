@@ -1,14 +1,32 @@
 "use client";
 import Image from "next/image";
-import { CATEGORIES, PRODUCTS } from "../lib/utilities";
+import { CATEGORIES, Product, Category } from "../lib/utilities";
 import { useStore } from "../context/StoreContext";
+import { useRouter } from "next/navigation";
+import { useTransition } from "react";
 
-export default function ProductGrid() {
+interface ProductProps {
+  products: Product[];
+}
+
+export default function ProductGrid({ products }: ProductProps) {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+
+  const handleCategorySelect = (category: Category) => {
+    const href =
+      category === "ALL" ? "/" : `/?category=${encodeURIComponent(category)}`;
+
+    startTransition(() => {
+      router.push(href, { scroll: false });
+    });
+  };
   const { setActiveCategory, setCartCount, activeCategory } = useStore();
   const filteredProducts =
     activeCategory === "ALL"
-      ? PRODUCTS
-      : PRODUCTS.filter((item) => item.category === activeCategory);
+      ? products
+      : products.filter((item) => item.category === activeCategory);
+
   return (
     <section id="catalog" className="max-w-360 mx-auto px-4 md:px-12 py-16">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
@@ -25,7 +43,10 @@ export default function ProductGrid() {
             return (
               <button
                 key={category}
-                onClick={() => setActiveCategory(category)}
+                onClick={() => {
+                  handleCategorySelect(category);
+                  setActiveCategory(category);
+                }}
                 className={`px-4 py-2 text-xs font-extrabold tracking-[0.12em] uppercase border transition-colors ${
                   isSelected
                     ? "bg-black text-white border-black"
@@ -40,6 +61,7 @@ export default function ProductGrid() {
       </div>
 
       {/* Product Cards Grid */}
+
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {filteredProducts.map((product) => (
           <div

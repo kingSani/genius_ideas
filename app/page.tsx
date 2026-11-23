@@ -1,3 +1,4 @@
+import { asc, eq } from "drizzle-orm";
 import Footer from "./components/Footer";
 import Header from "./components/Header";
 import Hero from "./components/Hero";
@@ -5,6 +6,9 @@ import ProductGrid from "./components/ProductGrid";
 import BSection from "./components/BSection";
 import Pricing from "./components/Pricing";
 import Story from "./components/Story";
+import { db } from "./db";
+import { Product, Category, CATEGORIES } from "./lib/utilities";
+import { productsTable } from "./db/schema";
 
 // Brand Color Palette extracted from Genius Ideas Logo:
 // Primary Black: #000000
@@ -12,8 +16,42 @@ import Story from "./components/Story";
 // Dark Monoline Ink: #071919
 // Stark White: #FFFFFF
 // Light Neutral Surface: #F4F6F6
+const GRID_LIMIT = 8;
+export default async function GeniusIdeasLandingPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string }>;
+}) {
+  const { category } = await searchParams;
 
-export default function GeniusIdeasLandingPage() {
+  const activeCategory: Category =
+    category && CATEGORIES.includes(category as Category)
+      ? (category as Category)
+      : "ALL";
+  const products =
+    activeCategory === "ALL"
+      ? await db
+          .select()
+          .from(productsTable)
+          .orderBy(asc(productsTable.id))
+          .limit(GRID_LIMIT)
+      : await db
+          .select()
+          .from(productsTable)
+          .where(eq(productsTable.category, activeCategory))
+          .orderBy(asc(productsTable.id))
+          .limit(GRID_LIMIT);
+
+  const formattedProducts: Product[] = products.map((item) => ({
+    id: String(item.id),
+    name: item.name,
+    tier: item.tier as Product["tier"],
+    price: `₦${Number(item.priceNgn).toLocaleString()}`,
+    category: item.category as Product["category"],
+    tag: item.tag ?? undefined,
+    image: item.image,
+  }));
+
   return (
     <div className="min-h-screen bg-white text-black font-sans antialiased selection:bg-[#0D8A8A] selection:text-white">
       {/* 1. TOP ANNOUNCEMENT BAR (Adidas Style) */}
@@ -29,7 +67,7 @@ export default function GeniusIdeasLandingPage() {
       <Hero />
 
       {/* 4. CATEGORY FILTER PILLS & PRODUCT GRID (Adidas Carousel/Grid Style) */}
-      <ProductGrid />
+      <ProductGrid products={formattedProducts} />
 
       {/* 5. RETAIL PRICING ARCHITECTURE (3-Tier Breakdown) */}
       <Pricing />
