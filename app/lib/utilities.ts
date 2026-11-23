@@ -15,16 +15,27 @@ export const CATEGORIES: Category[] = [
   "WALL ART",
 ];
 
+export type ProductTier = "BASIC" | "STANDARD" | "PREMIUM" | "EDITION";
+
 export interface Product {
   id: string;
   name: string;
-  tier: "BASIC" | "STANDARD" | "PREMIUM" | "EDITION";
+  tier: ProductTier;
   price: string;
   category: Exclude<Category, "ALL">;
   tag?: string;
   image: string;
 }
 
+export const TEE_TIERS: Array<{
+  tier: Exclude<ProductTier, "EDITION">;
+  price_ngn: number;
+  price: string;
+}> = [
+  { tier: "BASIC", price_ngn: 10000, price: "₦10,000" },
+  { tier: "STANDARD", price_ngn: 20000, price: "₦20,000" },
+  { tier: "PREMIUM", price_ngn: 30000, price: "₦30,000" },
+];
 export const PRODUCTS: Product[] = [
   {
     id: "tee-01",
