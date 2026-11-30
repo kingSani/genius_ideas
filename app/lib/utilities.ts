@@ -1,5 +1,3 @@
-import { db } from "../db";
-
 export type Category =
   | "ALL"
   | "T-SHIRTS"
@@ -38,6 +36,7 @@ export const TEE_TIERS: Array<{
   { tier: "STANDARD", price_ngn: 20000, price: "₦20,000" },
   { tier: "PREMIUM", price_ngn: 30000, price: "₦30,000" },
 ];
+
 // export const PRODUCTS: Product[] = [
 //   {
 //     id: "tee-01",

@@ -3,6 +3,8 @@ import { Geist, Geist_Mono, Inter, Roboto } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import { StoreProvider } from "./context/StoreContext";
+import Header from "./components/Header";
+import Footer from "./components/Footer";
 
 const roboto = Roboto({
   weight: ["400", "500", "700"],
@@ -48,7 +50,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${roboto.variable} ${takashi.variable} h-full antialiased`}
     >
       <body className="min-h-full flex font-sans antialiased flex-col">
-        <StoreProvider>{children}</StoreProvider>
+        <StoreProvider>
+          {children}
+          <Footer />
+        </StoreProvider>
       </body>
     </html>
   );

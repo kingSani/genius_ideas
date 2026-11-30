@@ -17,7 +17,7 @@ import { productsTable } from "./db/schema";
 // Dark Monoline Ink: #071919
 // Stark White: #FFFFFF
 // Light Neutral Surface: #F4F6F6
-const GRID_LIMIT = 8;
+export const GRID_LIMIT = 8;
 export default async function GeniusIdeasLandingPage({
   searchParams,
 }: {
@@ -38,6 +38,7 @@ export default async function GeniusIdeasLandingPage({
       <Hero />
 
       {/* 4. CATEGORY FILTER PILLS & PRODUCT GRID (Adidas Carousel/Grid Style) */}
+
       <Suspense fallback={<div className="min-h-100" />}>
         <ProductSection searchParams={searchParams} />
       </Suspense>
@@ -50,9 +51,6 @@ export default async function GeniusIdeasLandingPage({
 
       {/* 7. BRAND STORY / MANIFESTO SECTION (Adidas Editorial Strip) */}
       <Story />
-
-      {/* 8. ADIDAS-STYLE DARK FOOTER */}
-      <Footer />
     </div>
   );
 }
