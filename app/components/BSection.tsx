@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 export default function BSection() {
@@ -60,8 +61,8 @@ export default function BSection() {
           </div>
 
           <div className="pt-4">
-            <a
-              href="mailto:kingsani04@gmail.com?subject=Bulk%20Merchandise%20Inquiry%20-%20Genius%20Ideas"
+            <Link
+              href="/bulk-quote"
               className="group relative inline-flex items-center gap-3 bg-white text-black px-7 py-4 text-xs font-black tracking-[0.15em] uppercase hover:bg-neutral-200 transition-colors"
             >
               <span>Request Bulk Quote</span>
@@ -70,7 +71,7 @@ export default function BSection() {
                 className="transition-transform group-hover:translate-x-1"
               />
               <span className="absolute -bottom-1 -right-1 w-full h-full border border-white pointer-events-none" />
-            </a>
+            </Link>
           </div>
         </div>
       </div>

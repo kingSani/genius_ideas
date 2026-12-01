@@ -22,9 +22,12 @@ export interface Product {
   name: string;
   tier: ProductTier;
   price: string;
+  priceNgn: number;
   category: Exclude<Category, "ALL">;
   tag?: string;
   image: string;
+  description?: string;
+  inStock: boolean;
 }
 
 export const TEE_TIERS: Array<{
@@ -37,80 +40,110 @@ export const TEE_TIERS: Array<{
   { tier: "PREMIUM", price_ngn: 30000, price: "₦30,000" },
 ];
 
-// export const PRODUCTS: Product[] = [
-//   {
-//     id: "tee-01",
-//     name: "GI Monoline Brain Heavyweight Tee",
-//     tier: "PREMIUM",
-//     price: "₦30,000",
-//     category: "T-SHIRTS",
-//     tag: "BESTSELLER",
-//     image:
-//       "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80",
-//   },
-//   {
-//     id: "tee-02",
-//     name: "Teal Box Classic Street Tee",
-//     tier: "STANDARD",
-//     price: "₦20,000",
-//     category: "T-SHIRTS",
-//     tag: "NEW",
-//     image:
-//       "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=800&q=80",
-//   },
-//   {
-//     id: "tee-03",
-//     name: "Core Essential Everyday Tee",
-//     tier: "BASIC",
-//     price: "₦10,000",
-//     category: "T-SHIRTS",
-//     image:
-//       "https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=800&q=80",
-//   },
-//   {
-//     id: "hoodie-01",
-//     name: "Genius Originals 450GSM Pullover Hoodie",
-//     tier: "PREMIUM",
-//     price: "₦35,000",
-//     category: "HOODIES",
-//     tag: "LIMITED",
-//     image:
-//       "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=800&q=80",
-//   },
-//   {
-//     id: "cap-01",
-//     name: "GI Embroidered Structural Dad Cap",
-//     tier: "STANDARD",
-//     price: "₦12,000",
-//     category: "CAPS",
-//     image:
-//       "https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=800&q=80",
-//   },
-//   {
-//     id: "case-01",
-//     name: "Matte Impact-Resistant Graphic Case",
-//     tier: "STANDARD",
-//     price: "₦10,000",
-//     category: "CASES",
-//     image:
-//       "https://images.unsplash.com/photo-1601593346740-925612772716?auto=format&fit=crop&w=800&q=80",
-//   },
-//   {
-//     id: "art-01",
-//     name: "Monoline Architecture Framed Wall Print",
-//     tier: "EDITION",
-//     price: "₦25,000",
-//     category: "WALL ART",
-//     image:
-//       "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=800&q=80",
-//   },
-//   {
-//     id: "sweat-01",
-//     name: "Studio Drop-Shoulder Crewneck Sweatshirt",
-//     tier: "PREMIUM",
-//     price: "₦30,000",
-//     category: "HOODIES",
-//     image:
-//       "https://images.unsplash.com/photo-1578587018452-892bacefd3f2?auto=format&fit=crop&w=800&q=80",
-//   },
-// ];
+/* ------------------------------------------------------------------ */
+/* Store helpers                                                       */
+/* ------------------------------------------------------------------ */
+
+export type ProductCategory = Exclude<Category, "ALL">;
+
+export const PRODUCT_CATEGORIES = CATEGORIES.filter(
+  (c): c is ProductCategory => c !== "ALL",
+);
+
+export const PRODUCT_TIERS: ProductTier[] = [
+  "BASIC",
+  "STANDARD",
+  "PREMIUM",
+  "EDITION",
+];
+
+/** URL slug <-> category (matches the header navigation links). */
+export const CATEGORY_SLUGS: Record<ProductCategory, string> = {
+  "T-SHIRTS": "t-shirts",
+  HOODIES: "hoodies",
+  CAPS: "caps",
+  CASES: "cases",
+  "WALL ART": "wall-art",
+};
+
+export function categoryToSlug(category: ProductCategory): string {
+  return CATEGORY_SLUGS[category];
+}
+
+export function slugToCategory(slug: string): ProductCategory | null {
+  const entry = Object.entries(CATEGORY_SLUGS).find(([, s]) => s === slug);
+  return entry ? (entry[0] as ProductCategory) : null;
+}
+
+export function categoryHref(category: Category): string {
+  return category === "ALL"
+    ? "/products"
+    : `/products/${CATEGORY_SLUGS[category]}`;
+}
+
+export function productHref(product: {
+  id: string | number;
+  category: ProductCategory;
+}): string {
+  return `/products/${CATEGORY_SLUGS[product.category]}/${product.id}`;
+}
+
+/** Categories that need a size picked before they can go in the bag. */
+export const SIZED_CATEGORIES: ProductCategory[] = ["T-SHIRTS", "HOODIES"];
+export const APPAREL_SIZES = ["S", "M", "L", "XL", "XXL"] as const;
+
+export function needsSize(category: string): boolean {
+  return SIZED_CATEGORIES.includes(category as ProductCategory);
+}
+
+export function formatNgn(amount: number): string {
+  return `₦${Number(amount).toLocaleString("en-NG")}`;
+}
+
+export function formatDate(value: Date | string | null | undefined): string {
+  if (!value) return "—";
+  return new Date(value).toLocaleString("en-NG", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Africa/Lagos",
+  });
+}
+
+export const ORDER_STATUSES = [
+  "pending",
+  "paid",
+  "processing",
+  "shipped",
+  "delivered",
+  "cancelled",
+  "failed",
+] as const;
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
+
+/** Statuses an admin can move a paid order between. */
+export const FULFILMENT_STATUSES: OrderStatus[] = [
+  "paid",
+  "processing",
+  "shipped",
+  "delivered",
+  "cancelled",
+];
+
+/** Statuses that count as revenue. */
+export const REVENUE_STATUSES: OrderStatus[] = [
+  "paid",
+  "processing",
+  "shipped",
+  "delivered",
+];
+
+export const NIGERIAN_STATES = [
+  "Abia","Adamawa","Akwa Ibom","Anambra","Bauchi","Bayelsa","Benue","Borno",
+  "Cross River","Delta","Ebonyi","Edo","Ekiti","Enugu","FCT (Abuja)","Gombe",
+  "Imo","Jigawa","Kaduna","Kano","Katsina","Kebbi","Kogi","Kwara","Lagos",
+  "Nasarawa","Niger","Ogun","Ondo","Osun","Oyo","Plateau","Rivers","Sokoto",
+  "Taraba","Yobe","Zamfara",
+] as const;
+
+/** Only allow images from hosts configured in next.config.ts. */
+export const ALLOWED_IMAGE_HOSTS = ["res.cloudinary.com", "images.unsplash.com"];

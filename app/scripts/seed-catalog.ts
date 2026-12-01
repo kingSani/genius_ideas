@@ -111,24 +111,8 @@ async function fetchAllCloudinaryImages(folder: string) {
   return allResources;
 }
 async function seedCatalog() {
-  console.log("1. Ensuring 'products' table exists in Neon Postgres...");
-  await sql`
-    CREATE TABLE IF NOT EXISTS products (
-      id SERIAL PRIMARY KEY,
-      public_id TEXT UNIQUE NOT NULL,
-      name TEXT NOT NULL,
-      tier TEXT NOT NULL,
-      price_ngn INTEGER NOT NULL,
-      category TEXT NOT NULL,
-      tag TEXT,
-      image TEXT NOT NULL,
-      in_stock BOOLEAN DEFAULT TRUE,
-      created_at TIMESTAMPTZ DEFAULT NOW()
-    );
-  `;
-
   console.log(
-    `2. Fetching images from Cloudinary folder '${CLOUDINARY_FOLDER}'...`,
+    `1. Fetching images from Cloudinary folder '${CLOUDINARY_FOLDER}'...`,
   );
   const resources = await fetchAllCloudinaryImages(CLOUDINARY_FOLDER);
 
@@ -137,7 +121,7 @@ async function seedCatalog() {
     return;
   }
 
-  console.log(`3. Found ${resources.length} mockups. Upserting into Neon...`);
+  console.log(`2. Found ${resources.length} mockups. Upserting into Neon...`);
 
   let imported = 0;
   for (const file of resources) {
@@ -170,9 +154,7 @@ async function seedCatalog() {
         ${tag},
         ${image}
       )
-      ON CONFLICT (public_id) DO UPDATE SET
-        category = EXCLUDED.category,
-        image = EXCLUDED.image;
+      ON CONFLICT (public_id) DO NOTHING;
     `;
 
     imported++;
@@ -181,7 +163,7 @@ async function seedCatalog() {
     }
   }
 
-  console.log(`4. Complete! ${imported} products synced to Neon Postgres.`);
+  console.log(`3. Complete! ${imported} products synced to Neon Postgres.`);
 }
 
 seedCatalog().catch((err) => {

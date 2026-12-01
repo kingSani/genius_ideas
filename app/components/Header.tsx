@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Search, ShoppingBag, Menu, X } from "lucide-react";
+import { Search, ShoppingBag, Menu, X, User } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 import GeniusIdeasLogo from "./GeniusIdeasLogo";
-import { useStore } from "../context/StoreContext";
+import { useCart } from "../lib/cart";
 
 const CATEGORY_LINKS = [
   { label: "T-Shirts", href: "/products/t-shirts" },
@@ -16,8 +17,16 @@ const CATEGORY_LINKS = [
 ];
 
 export default function Header() {
-  const { cartCount, setCartCount } = useStore();
+  const { count: cartCount } = useCart();
+  const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [query, setQuery] = useState("");
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = query.trim();
+    router.push(q ? `/products?q=${encodeURIComponent(q)}` : "/products");
+  };
 
   const closeMobileMenu = () => setMobileMenuOpen(false);
 
@@ -25,13 +34,13 @@ export default function Header() {
     <header className="sticky top-0 z-50 bg-white border-b border-neutral-200">
       {/* Utility Sub-bar */}
       <div className="hidden md:flex justify-end items-center gap-6 px-8 py-1.5 text-[11px] text-neutral-600 tracking-wider uppercase border-b border-neutral-100">
-        <a href="#agency" className="hover:underline">
+        <Link href="/#agency" className="hover:underline">
           B2B &amp; Departmental Orders
-        </a>
+        </Link>
 
-        <a href="#pricing" className="hover:underline">
+        <Link href="/#pricing" className="hover:underline">
           Pricing Tiers
-        </a>
+        </Link>
       </div>
 
       {/* Main Navigation */}
@@ -68,28 +77,43 @@ export default function Header() {
             </Link>
           ))}
 
-          <a
-            href="#agency"
+          <Link
+            href="/bulk-quote"
             className="py-5 border-b-2 border-transparent hover:border-[#0D8A8A] text-[#0D8A8A] transition-colors"
           >
             Custom Bulk Merch
-          </a>
+          </Link>
         </nav>
 
         {/* Right: Search + Shopping Bag */}
         <div className="flex items-center gap-4">
-          <div className="hidden sm:flex items-center bg-[#F4F6F6] px-3 py-1.5 border border-transparent focus-within:border-black transition-colors">
+          <form
+            onSubmit={handleSearch}
+            className="hidden sm:flex items-center bg-[#F4F6F6] px-3 py-1.5 border border-transparent focus-within:border-black transition-colors"
+          >
             <input
               type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
               placeholder="Search"
               className="bg-transparent text-xs outline-none w-32 md:w-44 placeholder:text-neutral-500"
               aria-label="Search products"
             />
-            <Search size={16} className="text-black" />
-          </div>
+            <button type="submit" aria-label="Search">
+              <Search size={16} className="text-black" />
+            </button>
+          </form>
 
-          <button
-            onClick={() => setCartCount((count) => count + 1)}
+          <Link
+            href="/account"
+            className="p-2 hover:bg-neutral-100 transition-colors"
+            aria-label="Account"
+          >
+            <User size={20} />
+          </Link>
+
+          <Link
+            href="/cart"
             className="relative p-2 hover:bg-neutral-100 transition-colors"
             aria-label="Shopping Bag"
           >
@@ -100,7 +124,7 @@ export default function Header() {
                 {cartCount}
               </span>
             )}
-          </button>
+          </Link>
         </div>
       </div>
 
@@ -126,13 +150,13 @@ export default function Header() {
             </Link>
           ))}
 
-          <a
-            href="#agency"
+          <Link
+            href="/bulk-quote"
             onClick={closeMobileMenu}
             className="block text-sm font-custom tracking-wider uppercase text-[#0D8A8A] pt-2"
           >
             B2B BULK MERCH PIPELINE &rarr;
-          </a>
+          </Link>
         </nav>
       )}
     </header>

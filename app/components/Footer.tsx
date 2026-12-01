@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import GeniusIdeasLogo from "./GeniusIdeasLogo";
 
@@ -20,29 +21,29 @@ export default function Footer() {
           </h5>
           <ul className="space-y-2.5 text-xs text-neutral-400">
             <li>
-              <a href="#catalog" className="hover:text-white">
+              <Link href="/products/t-shirts" className="hover:text-white">
                 T-Shirts
-              </a>
+              </Link>
             </li>
             <li>
-              <a href="#catalog" className="hover:text-white">
+              <Link href="/products/hoodies" className="hover:text-white">
                 Hoodies &amp; Sweatshirts
-              </a>
+              </Link>
             </li>
             <li>
-              <a href="#catalog" className="hover:text-white">
+              <Link href="/products/caps" className="hover:text-white">
                 Caps
-              </a>
+              </Link>
             </li>
             <li>
-              <a href="#catalog" className="hover:text-white">
+              <Link href="/products/cases" className="hover:text-white">
                 Phone Cases
-              </a>
+              </Link>
             </li>
             <li>
-              <a href="#catalog" className="hover:text-white">
+              <Link href="/products/wall-art" className="hover:text-white">
                 Framed Wall Art
-              </a>
+              </Link>
             </li>
           </ul>
         </div>
@@ -53,19 +54,19 @@ export default function Footer() {
           </h5>
           <ul className="space-y-2.5 text-xs text-neutral-400">
             <li>
-              <a href="#agency" className="hover:text-white">
+              <Link href="/bulk-quote" className="hover:text-white">
                 Departmental &amp; Campus Merch
-              </a>
+              </Link>
             </li>
             <li>
-              <a href="#agency" className="hover:text-white">
+              <Link href="/bulk-quote" className="hover:text-white">
                 Corporate &amp; Event Apparel
-              </a>
+              </Link>
             </li>
             <li>
-              <a href="#engine" className="hover:text-white">
+              <Link href="/#agency" className="hover:text-white">
                 30-Day Content &amp; Sales Engine
-              </a>
+              </Link>
             </li>
           </ul>
         </div>
@@ -101,12 +102,12 @@ export default function Footer() {
       <div className="max-w-[1440px] mx-auto pt-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-[11px] text-neutral-500">
         <p>&copy; {year} Genius Ideas. All rights reserved.</p>
         <div className="flex gap-6 uppercase tracking-wider">
-          <a href="#pricing" className="hover:text-white">
+          <Link href="/#pricing" className="hover:text-white">
             Terms
-          </a>
-          <a href="#agency" className="hover:text-white">
+          </Link>
+          <Link href="/bulk-quote" className="hover:text-white">
             Bulk Policy
-          </a>
+          </Link>
           <a href="mailto:kingsani04@gmail.com" className="hover:text-white">
             Contact
           </a>
