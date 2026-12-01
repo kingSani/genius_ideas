@@ -86,9 +86,11 @@ async function ProductSection({
     name: item.name,
     tier: item.tier as Product["tier"],
     price: `₦${Number(item.priceNgn).toLocaleString()}`,
+    priceNgn: item.priceNgn,
     category: item.category as Product["category"],
     tag: item.tag ?? undefined,
     image: item.image,
+    inStock: Boolean(item.inStock),
   }));
 
   return <ProductGrid products={formattedProducts} />;
